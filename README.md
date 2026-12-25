@@ -18,6 +18,8 @@ brew services start catlock
 Then allow **catlock** in **System Settings → Privacy & Security → Accessibility**.
 The 🐈 icon appears in your menu bar once access is granted.
 
+To build the latest unreleased code instead, add `--HEAD` to `brew install`.
+
 ## Try it
 
 Press `q` `w` `a` `s` together with your palm. The keyboard locks and you hear purring.
@@ -26,7 +28,10 @@ Type `human` to get it back.
 ## Unlocking
 
 Type `human` or click **Unlock**. catlock reads the physical keys, so this works in any
-input language. The mouse and trackpad are never locked.
+input language. The mouse and trackpad are never locked, and the purring stops when you unlock.
+
+The purr plays only when catlock detects a cat, not when you lock the keyboard by hand.
+If a paw lands on a keyboard you locked by hand, it starts purring.
 
 ## What counts as a cat
 
@@ -107,6 +112,16 @@ swift run catlock
 | `Sources/catlock/Purr.swift` | Picks and loops a purr recording |
 | `Sounds/` | Purr recordings |
 | `Formula/catlock.rb` | Homebrew formula |
+
+## Releasing
+
+1. Change `version` in `Sources/catlock/main.swift`, commit and push.
+2. `gh release create vX.Y.Z --generate-notes`
+3. In `Formula/catlock.rb`, update `url` and `sha256`, then commit and push. Get the checksum with:
+
+   ```sh
+   curl -fsSL https://github.com/ujeenet/catlock/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256
+   ```
 
 ## Sound credits
 
