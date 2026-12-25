@@ -11,7 +11,7 @@ Requires macOS 13 (Ventura) or later, and Xcode to build.
 
 ```sh
 brew tap ujeenet/catlock https://github.com/ujeenet/catlock
-brew install --HEAD ujeenet/catlock/catlock
+brew install ujeenet/catlock/catlock
 brew services start catlock
 ```
 
@@ -82,7 +82,7 @@ Accessibility list, add it again, then run `brew services restart catlock`.
 
 ```sh
 # update
-brew reinstall ujeenet/catlock/catlock
+brew update && brew upgrade catlock
 brew services restart catlock
 
 # uninstall
