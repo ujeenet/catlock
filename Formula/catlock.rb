@@ -9,8 +9,11 @@ class Catlock < Formula
   depends_on macos: :ventura
 
   def install
-    system "swift", "build", "--disable-sandbox", "-c", "release"
-    bin.install ".build/release/catlock"
+    args = %w[--disable-sandbox -c release]
+    # Bottles run on both Apple silicon and Intel. This needs full Xcode.
+    args += %w[--arch arm64 --arch x86_64] if build.bottle?
+    system "swift", "build", *args
+    bin.install "#{Utils.safe_popen_read("swift", "build", *args, "--show-bin-path").chomp}/catlock"
     pkgshare.install Dir["Sounds/*.mp3"], Dir["Animation/*.mp4"]
   end
 
