@@ -7,7 +7,13 @@ presses them, locks the keyboard, purrs, and waits for a human.
 
 ## Install
 
-Requires macOS 13 (Ventura) or later. catlock installs prebuilt, so Xcode is not needed.
+You need macOS 13 (Ventura) or later and [Homebrew](https://brew.sh). catlock installs
+prebuilt, so Xcode is not needed. On Intel Macs, Homebrew also needs Apple's Command Line
+Tools (`xcode-select --install`).
+
+### 1. Install and start it
+
+Run these in Terminal:
 
 ```sh
 brew tap ujeenet/catlock https://github.com/ujeenet/catlock
@@ -15,10 +21,24 @@ brew install ujeenet/catlock/catlock
 brew services start catlock
 ```
 
-Then allow **catlock** in **System Settings → Privacy & Security → Accessibility**.
-The 🐈 icon appears in your menu bar once access is granted.
+catlock now starts by itself every time you log in.
 
-To build the latest unreleased code instead, add `--HEAD` to `brew install`.
+### 2. Allow it to watch the keyboard
+
+1. Open **System Settings → Privacy & Security → Accessibility**.
+2. If **catlock** is in the list, switch it on. If it is not, click **+**, press **⌘⇧G**,
+   paste the path below and add it:
+   - Apple silicon: `/opt/homebrew/opt/catlock/bin/catlock`
+   - Intel: `/usr/local/opt/catlock/bin/catlock`
+3. Restart it:
+
+   ```sh
+   brew services restart catlock
+   ```
+
+### 3. Check that it works
+
+The menu bar shows 🐈. If it shows 🐈⚠️, see [Troubleshooting](#troubleshooting).
 
 ## Try it
 
@@ -81,13 +101,21 @@ keystrokes to disk and makes no network connections.
 
 ## Troubleshooting
 
-**The icon stays 🐈⚠️, or nothing locks after an upgrade.** Remove catlock from the
-Accessibility list, add it again, then run `brew services restart catlock`.
+**The icon is 🐈⚠️, or nothing locks, even though catlock is switched on in Accessibility.**
+This happens after an update: macOS treats the new version as a different app, and the old
+entry no longer applies.
+
+1. In the Accessibility list, select every **catlock** entry and click **−**.
+2. Add it again as in [step 2](#2-allow-it-to-watch-the-keyboard).
+3. Run `brew services restart catlock`.
+
+**There are several catlock entries in the list.** They are left over from earlier versions.
+Remove them all and add catlock once.
 
 ## Update and uninstall
 
 ```sh
-# update
+# update, then allow it again as described in Troubleshooting
 brew update && brew upgrade catlock
 brew services restart catlock
 
@@ -96,6 +124,8 @@ brew services stop catlock
 brew uninstall catlock
 brew untap ujeenet/catlock
 ```
+
+After uninstalling, you can remove **catlock** from the Accessibility list.
 
 ## Development
 
