@@ -15,7 +15,10 @@ if CommandLine.arguments.contains("--meow") {
 
 if CommandLine.arguments.contains("--purr") {
     let purr = Purr()
-    purr.start()
+    guard purr.start() else {
+        print("catlock: no purr recordings found")
+        exit(1)
+    }
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 6))
     exit(0)
 }

@@ -50,7 +50,7 @@ Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
 - **Lock keyboard / Unlock keyboard**: lock by hand, for example to wipe the keys
 - **Pause cat detection**: for games
 - **Meow**: turn the meow on or off
-- **Purr**: turn the purring on or off; it lasts until you unlock
+- **Purr**: turn the purring on or off; a random recording plays until you unlock
 - **Quit catlock**
 
 ## Command line
@@ -107,5 +107,12 @@ swift run catlock
 | `Sources/catlock/AppDelegate.swift` | Menu bar |
 | `Sources/catlock/LockPanel.swift` | "Cat detected" window |
 | `Sources/catlock/Meow.swift` | Synthesized meow |
-| `Sources/catlock/Purr.swift` | Synthesized purr |
+| `Sources/catlock/Purr.swift` | Picks and loops a purr recording |
+| `Sounds/` | Purr recordings |
 | `Formula/catlock.rb` | Homebrew formula |
+
+## Sound credits
+
+Purr recordings from [Pixabay](https://pixabay.com/), used under the
+[Pixabay Content License](https://pixabay.com/service/license-summary/), by
+dragon-studio, feedthestraycats, freesound_community and tanweraman.

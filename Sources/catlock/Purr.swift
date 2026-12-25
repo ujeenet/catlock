@@ -1,36 +1,39 @@
 import AppKit
 
-/// A synthesized purr that loops until stopped.
+/// Loops a randomly chosen purr recording until stopped.
 final class Purr {
-    private let sound: NSSound? = {
-        let sound = NSSound(data: Purr.breath())
-        sound?.loops = true
-        return sound
-    }()
+    private let recordings = Purr.findRecordings()
+    private var current: URL?
+    private var sound: NSSound?
 
-    func start() {
-        if sound?.isPlaying == false { sound?.play() }
+    /// Returns false if there is no recording to play.
+    @discardableResult
+    func start() -> Bool {
+        if sound?.isPlaying == true { return true }
+        // Avoid the same cat twice in a row.
+        let others = recordings.filter { $0 != current }
+        current = others.randomElement() ?? recordings.first
+        sound = current.flatMap { NSSound(contentsOf: $0, byReference: true) }
+        sound?.loops = true
+        return sound?.play() ?? false
     }
 
     func stop() { sound?.stop() }
 
-    /// One breath in and out: a rumble chopped into about 25 pulses a second.
-    /// The rumble sits above 80 Hz because laptop speakers cannot play lower.
-    private static func breath() -> Data {
-        let rate = 44_100, inhale = 1.3, exhale = 1.7
-        var noise = 0.0, phase = 0.0, pulse = 0.0
-        var generator = SystemRandomNumberGenerator()
-        let samples: [Double] = (0..<Int(Double(rate) * (inhale + exhale))).map { i in
-            let t = Double(i) / Double(rate)
-            let breathingIn = t < inhale
-            let progress = breathingIn ? t / inhale : (t - inhale) / exhale
-            pulse = (pulse + (breathingIn ? 27.0 : 23.0) / Double(rate)).truncatingRemainder(dividingBy: 1)
-            phase += 2 * .pi * 90 / Double(rate)
-            noise += 0.08 * (Double.random(in: -1...1, using: &generator) - noise)
-            let rumble = sin(phase) + 0.6 * sin(2 * phase) + 0.35 * sin(3 * phase) + 4 * noise
-            let strength = (breathingIn ? 0.7 : 1.0) * pow(sin(.pi * progress), 0.5)
-            return rumble * exp(-5 * pulse) * min(pulse / 0.08, 1) * strength
+    /// Looks where Homebrew installs the sounds, then in the source checkout.
+    private static func findRecordings() -> [URL] {
+        var folders: [URL] = []
+        if let binary = Bundle.main.executableURL?.resolvingSymlinksInPath() {
+            folders.append(binary.deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("share/catlock"))
         }
-        return wavFile(samples, rate: rate, volume: 0.6)
+        folders.append(URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../Sounds").standardizedFileURL)
+        for folder in folders {
+            let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            let sounds = files.filter { $0.pathExtension == "mp3" }
+            if !sounds.isEmpty { return sounds }
+        }
+        return []
     }
 }
