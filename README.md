@@ -7,7 +7,7 @@ presses them, locks the keyboard, purrs, and waits for a human.
 
 ## Install
 
-Requires macOS 13 (Ventura) or later, and Xcode to build.
+Requires macOS 13 (Ventura) or later. catlock installs prebuilt, so Xcode is not needed.
 
 ```sh
 brew tap ujeenet/catlock https://github.com/ujeenet/catlock
@@ -118,13 +118,29 @@ swift run catlock
 
 ## Releasing
 
+Needs full Xcode. In the commands below, replace `X.Y.Z` with the new version.
+
 1. Change `version` in `Sources/catlock/main.swift`, commit and push.
 2. `gh release create vX.Y.Z --generate-notes`
-3. In `Formula/catlock.rb`, update `url` and `sha256`, then commit and push. Get the checksum with:
+3. In `Formula/catlock.rb`, update `url` and `sha256` and delete the `bottle` block, then commit and push. Get the checksum with:
 
    ```sh
    curl -fsSL https://github.com/ujeenet/catlock/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256
    ```
+
+4. Build the bottle, copy it once for Apple silicon and once for Intel, and upload both:
+
+   ```sh
+   brew update
+   brew uninstall catlock
+   brew install --build-bottle ujeenet/catlock/catlock
+   brew bottle --json --no-rebuild ujeenet/catlock/catlock
+   cp catlock--X.Y.Z.*.bottle.tar.gz catlock-X.Y.Z.arm64_ventura.bottle.tar.gz
+   cp catlock--X.Y.Z.*.bottle.tar.gz catlock-X.Y.Z.ventura.bottle.tar.gz
+   gh release upload vX.Y.Z catlock-X.Y.Z.*.bottle.tar.gz
+   ```
+
+5. Add the `bottle` block back with the new `root_url` and checksum (`shasum -a 256` of the copied file), then commit and push.
 
 ## License
 
