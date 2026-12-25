@@ -1,8 +1,8 @@
 class Catlock < Formula
   desc "Locks the keyboard when a cat steps on it"
   homepage "https://github.com/ujeenet/catlock"
-  url "https://github.com/ujeenet/catlock/archive/refs/tags/v1.1.0.tar.gz"
-  sha256 "d022d3f503f1db554360dedcaad5e2df1386890d2f13116501ee4b1c4947e422"
+  url "https://github.com/ujeenet/catlock/archive/refs/tags/v1.1.1.tar.gz"
+  sha256 "6b9ece4bd35898297e1aaf2486073ce15b629a0b609528ab64700d23fb33a1dd"
   license "MIT"
   head "https://github.com/ujeenet/catlock.git", branch: "main"
 
