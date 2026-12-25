@@ -21,6 +21,8 @@ class Catlock < Formula
     args += %w[--arch arm64 --arch x86_64] if build.bottle?
     system "swift", "build", *args
     bin.install "#{Utils.safe_popen_read("swift", "build", *args, "--show-bin-path").chomp}/catlock"
+    # The linker signs only the arm64 half; macOS then never accepts the Accessibility permission.
+    system "codesign", "--force", "--sign", "-", "--identifier", "catlock", bin/"catlock"
     pkgshare.install Dir["Sounds/*.mp3"], Dir["Animation/*.mp4"]
   end
 
