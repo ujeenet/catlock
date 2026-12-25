@@ -13,6 +13,13 @@ if CommandLine.arguments.contains("--meow") {
     exit(0)
 }
 
+if CommandLine.arguments.contains("--purr") {
+    let purr = Purr()
+    purr.start()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 6))
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

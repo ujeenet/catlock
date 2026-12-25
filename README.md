@@ -3,7 +3,7 @@
 **Your cat walks on the keyboard. Your Mac says no.**
 
 catlock is a tiny macOS menu bar app. It notices when keys are pressed the way a paw
-presses them, locks the keyboard, meows, and waits for a human.
+presses them, locks the keyboard, meows, purrs, and waits for a human.
 
 ## Install
 
@@ -49,7 +49,8 @@ Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
 
 - **Lock keyboard / Unlock keyboard**: lock by hand, for example to wipe the keys
 - **Pause cat detection**: for games
-- **Meow**: turn the sound on or off
+- **Meow**: turn the meow on or off
+- **Purr**: turn the purring on or off; it lasts until you unlock
 - **Quit catlock**
 
 ## Command line
@@ -57,6 +58,7 @@ Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
 ```sh
 catlock             # run in the foreground
 catlock --meow      # hear the meow
+catlock --purr      # hear six seconds of purring
 catlock --version
 ```
 
@@ -105,4 +107,5 @@ swift run catlock
 | `Sources/catlock/AppDelegate.swift` | Menu bar |
 | `Sources/catlock/LockPanel.swift` | "Cat detected" window |
 | `Sources/catlock/Meow.swift` | Synthesized meow |
+| `Sources/catlock/Purr.swift` | Synthesized purr |
 | `Formula/catlock.rb` | Homebrew formula |
