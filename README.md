@@ -22,7 +22,7 @@ To build the latest unreleased code instead, add `--HEAD` to `brew install`.
 
 ## Try it
 
-Press `q` `w` `a` `s` together with your palm. The keyboard locks and you hear purring.
+Press `q` `w` `a` `s` together with your palm. The keyboard locks, a cat appears and you hear purring.
 Type `human` to get it back.
 
 ## Unlocking
@@ -62,6 +62,7 @@ Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
 ```sh
 catlock             # run in the foreground
 catlock --purr      # hear six seconds of purring
+catlock --preview   # see the lock window without locking
 catlock --version
 ```
 
@@ -110,7 +111,9 @@ swift run catlock
 | `Sources/catlock/AppDelegate.swift` | Menu bar |
 | `Sources/catlock/LockPanel.swift` | "Cat detected" window |
 | `Sources/catlock/Purr.swift` | Picks and loops a purr recording |
+| `Sources/catlock/CatView.swift` | Cat animation |
 | `Sounds/` | Purr recordings |
+| `Animation/` | Cat video |
 | `Formula/catlock.rb` | Homebrew formula |
 
 ## Releasing

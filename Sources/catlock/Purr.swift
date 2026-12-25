@@ -2,7 +2,7 @@ import AppKit
 
 /// Loops a randomly chosen purr recording until stopped.
 final class Purr {
-    private let recordings = Purr.findRecordings()
+    private let recordings = resources(withExtension: "mp3", sourceFolder: "Sounds")
     private var current: URL?
     private var sound: NSSound?
 
@@ -19,21 +19,4 @@ final class Purr {
     }
 
     func stop() { sound?.stop() }
-
-    /// Looks where Homebrew installs the sounds, then in the source checkout.
-    private static func findRecordings() -> [URL] {
-        var folders: [URL] = []
-        if let binary = Bundle.main.executableURL?.resolvingSymlinksInPath() {
-            folders.append(binary.deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("share/catlock"))
-        }
-        folders.append(URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../Sounds").standardizedFileURL)
-        for folder in folders {
-            let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-            let sounds = files.filter { $0.pathExtension == "mp3" }
-            if !sounds.isEmpty { return sounds }
-        }
-        return []
-    }
 }

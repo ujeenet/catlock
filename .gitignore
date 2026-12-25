@@ -1,2 +1,4 @@
 .build/
 .DS_Store
+# GIF copy of Animation/cat.mp4, too large to commit
+cat_motion_verified.gif

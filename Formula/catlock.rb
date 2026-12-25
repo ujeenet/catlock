@@ -10,7 +10,7 @@ class Catlock < Formula
   def install
     system "swift", "build", "--disable-sandbox", "-c", "release"
     bin.install ".build/release/catlock"
-    pkgshare.install Dir["Sounds/*.mp3"]
+    pkgshare.install Dir["Sounds/*.mp3"], Dir["Animation/*.mp4"]
   end
 
   service do
