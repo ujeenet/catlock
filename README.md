@@ -126,6 +126,10 @@ swift run catlock
    curl -fsSL https://github.com/ujeenet/catlock/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256
    ```
 
+## License
+
+The code is [MIT licensed](LICENSE). The purr recordings are not covered by it; see below.
+
 ## Sound credits
 
 Purr recordings from [Pixabay](https://pixabay.com/), used under the

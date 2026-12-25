@@ -3,6 +3,7 @@ class Catlock < Formula
   homepage "https://github.com/ujeenet/catlock"
   url "https://github.com/ujeenet/catlock/archive/refs/tags/v1.1.0.tar.gz"
   sha256 "d022d3f503f1db554360dedcaad5e2df1386890d2f13116501ee4b1c4947e422"
+  license "MIT"
   head "https://github.com/ujeenet/catlock.git", branch: "main"
 
   depends_on macos: :ventura
