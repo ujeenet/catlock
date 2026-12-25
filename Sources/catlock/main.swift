@@ -7,6 +7,12 @@ if CommandLine.arguments.contains("--version") {
     exit(0)
 }
 
+if CommandLine.arguments.contains("--meow") {
+    Meow().play()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

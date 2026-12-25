@@ -1,23 +1,70 @@
-# catlock
+# 🐈🔒 catlock
 
-A macOS menu bar app that locks the keyboard when a cat steps on it.
+**Your cat walks on the keyboard. Your Mac says no.**
+
+catlock is a tiny macOS menu bar app. It notices when keys are pressed the way a paw
+presses them, locks the keyboard, meows, and waits for a human.
 
 ## Install
 
-    brew tap ujeenet/catlock https://github.com/ujeenet/catlock
-    brew install --HEAD ujeenet/catlock/catlock
-    brew services start catlock
+Requires macOS 13 (Ventura) or later, and Xcode to build.
 
-Then allow catlock in System Settings → Privacy & Security → Accessibility.
+```sh
+brew tap ujeenet/catlock https://github.com/ujeenet/catlock
+brew install --HEAD ujeenet/catlock/catlock
+brew services start catlock
+```
+
+Then allow **catlock** in **System Settings → Privacy & Security → Accessibility**.
+The 🐈 icon appears in your menu bar once access is granted.
+
+## Try it
+
+Press `q` `w` `a` `s` together with your palm. The keyboard locks and you hear a meow.
+Type `human` to get it back.
+
+## Unlocking
+
+Type `human` or click **Unlock**. catlock reads the physical keys, so this works in any
+input language. The mouse and trackpad are never locked.
 
 ## What counts as a cat
 
-- 4 or more neighbouring keys held at once
-- 3 neighbouring keys held for half a second
-- 5 or more keys held anywhere
+| Keys held at once | Locks |
+| --- | --- |
+| 4 or more neighbouring keys | immediately |
+| 3 neighbouring keys | after half a second |
+| 5 or more keys anywhere | immediately |
 
-Unlock by typing `human` (the physical keys, in any input language) or clicking **Unlock**.
-Use **Pause cat detection** in the menu bar for games.
+Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
+
+## Menu bar
+
+| Icon | Meaning |
+| --- | --- |
+| 🐈 | Watching |
+| 🔒 | Keyboard locked |
+| 🐈💤 | Detection paused |
+| 🐈⚠️ | Waiting for Accessibility access |
+
+- **Lock keyboard / Unlock keyboard**: lock by hand, for example to wipe the keys
+- **Pause cat detection**: for games
+- **Meow**: turn the sound on or off
+- **Quit catlock**
+
+## Command line
+
+```sh
+catlock             # run in the foreground
+catlock --meow      # hear the meow
+catlock --version
+```
+
+## Privacy
+
+catlock needs Accessibility access to see and block key presses. It keeps only the keys
+currently held down (and, while locked, the last five pressed) in memory. It writes no
+keystrokes to disk and makes no network connections.
 
 ## Limits
 
@@ -25,9 +72,37 @@ Use **Pause cat detection** in the menu bar for games.
 - A cat pressing only one or two keys is not detected.
 - The power button cannot be blocked.
 - macOS hides typing from catlock while a password field is active.
-- After an upgrade you may need to remove and re-add catlock in Accessibility.
 
-## Develop
+## Troubleshooting
 
-    swift test
-    swift run catlock
+**The icon stays 🐈⚠️, or nothing locks after an upgrade.** Remove catlock from the
+Accessibility list, add it again, then run `brew services restart catlock`.
+
+## Update and uninstall
+
+```sh
+# update
+brew reinstall ujeenet/catlock/catlock
+brew services restart catlock
+
+# uninstall
+brew services stop catlock
+brew uninstall catlock
+brew untap ujeenet/catlock
+```
+
+## Development
+
+```sh
+swift test
+swift run catlock
+```
+
+| File | Contents |
+| --- | --- |
+| `Sources/CatDetector/CatDetector.swift` | Paw detection and thresholds |
+| `Sources/catlock/KeyboardLock.swift` | Event tap that blocks the keyboard |
+| `Sources/catlock/AppDelegate.swift` | Menu bar |
+| `Sources/catlock/LockPanel.swift` | "Cat detected" window |
+| `Sources/catlock/Meow.swift` | Synthesized meow |
+| `Formula/catlock.rb` | Homebrew formula |

@@ -5,18 +5,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let lock = KeyboardLock()
     private let panel = LockPanel()
+    private let meow = Meow()
+    private let meowItem = NSMenuItem(title: "Meow", action: #selector(toggleMeow), keyEquivalent: "")
     private let lockItem = NSMenuItem(title: "Lock keyboard", action: #selector(toggleLock), keyEquivalent: "")
     private let pauseItem = NSMenuItem(title: "Pause cat detection", action: #selector(togglePause), keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
         let quitItem = NSMenuItem(title: "Quit catlock", action: #selector(quit), keyEquivalent: "")
-        for item in [lockItem, pauseItem, quitItem] {
+        for item in [lockItem, pauseItem, meowItem, quitItem] {
             item.target = self
             menu.addItem(item)
         }
         statusItem.menu = menu
+        UserDefaults.standard.register(defaults: ["meow": true])
+        meowItem.state = UserDefaults.standard.bool(forKey: "meow") ? .on : .off
 
+        lock.onCat = { [weak self] in
+            if self?.meowItem.state == .on { self?.meow.play() }
+        }
         lock.onChange = { [weak self] in self?.refresh() }
         panel.onUnlock = { [weak self] in self?.lock.setLocked(false) }
 
@@ -49,6 +56,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func togglePause() {
         lock.isPaused.toggle()
         refresh()
+    }
+
+    @objc private func toggleMeow() {
+        meowItem.state = meowItem.state == .on ? .off : .on
+        UserDefaults.standard.set(meowItem.state == .on, forKey: "meow")
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

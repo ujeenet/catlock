@@ -10,6 +10,7 @@ final class KeyboardLock {
     private(set) var isLocked = false
     var isPaused = false
     var onChange: () -> Void = {}
+    var onCat: () -> Void = {}
 
     private var detector = CatDetector()
     private var typed: [Int] = []
@@ -39,7 +40,8 @@ final class KeyboardLock {
     func setLocked(_ locked: Bool) {
         isLocked = locked
         typed.removeAll()
-        detector.reset()
+        // Keep tracking a paw that is still down after locking.
+        if !locked { detector.reset() }
         onChange()
     }
 
@@ -60,12 +62,13 @@ final class KeyboardLock {
         switch type {
         case .keyDown:
             if isLocked {
+                if detector.keyDown(code, at: now) { onCat() }
                 if event.getIntegerValueField(.keyboardEventAutorepeat) == 0 { checkUnlock(code) }
                 return false
             }
             if isPaused { return true }
             if detector.keyDown(code, at: now) {
-                setLocked(true)
+                lockForCat()
                 return false
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + CatDetector.restingTime) { [weak self] in
@@ -88,7 +91,12 @@ final class KeyboardLock {
 
     private func checkResting() {
         guard !isLocked, !isPaused else { return }
-        if detector.isCat(at: ProcessInfo.processInfo.systemUptime) { setLocked(true) }
+        if detector.isCat(at: ProcessInfo.processInfo.systemUptime) { lockForCat() }
+    }
+
+    private func lockForCat() {
+        setLocked(true)
+        onCat()
     }
 
     private func checkUnlock(_ code: Int) {
