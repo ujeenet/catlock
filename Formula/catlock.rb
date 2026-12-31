@@ -6,6 +6,13 @@ class Catlock < Formula
   license "MIT"
   head "https://github.com/ujeenet/catlock.git", branch: "main"
 
+  # Universal binaries: newer macOS versions use these too.
+  bottle do
+    root_url "https://github.com/ujeenet/catlock/releases/download/v1.1.3"
+    sha256 cellar: :any_skip_relocation, arm64_ventura: "1aed436bb8b539ef7576abef5cb2a1b76f42d1e463940efb1fecbaee05b58c05"
+    sha256 cellar: :any_skip_relocation, ventura:       "1aed436bb8b539ef7576abef5cb2a1b76f42d1e463940efb1fecbaee05b58c05"
+  end
+
   depends_on macos: :ventura
 
   def install
