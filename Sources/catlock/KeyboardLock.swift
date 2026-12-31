@@ -12,7 +12,16 @@ final class KeyboardLock {
     var onChange: () -> Void = {}
     var onCat: () -> Void = {}
 
+    var rules = CatRules.standard {
+        didSet {
+            detector.rules = rules
+            press.rules = rules.trackpad
+        }
+    }
+
     private var detector = CatDetector()
+    private var press = PressDetector()
+    private var mouseMonitor: Any?
     private var typed: [Int] = []
     private var tap: CFMachPort?
     private var lastEvent: TimeInterval = 0
@@ -34,6 +43,7 @@ final class KeyboardLock {
         self.tap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        watchTrackpad()
         return true
     }
 
@@ -41,7 +51,10 @@ final class KeyboardLock {
         isLocked = locked
         typed.removeAll()
         // Keep tracking a paw that is still down after locking.
-        if !locked { detector.reset() }
+        if !locked {
+            detector.reset()
+            press.up()
+        }
         onChange()
     }
 
@@ -71,8 +84,8 @@ final class KeyboardLock {
                 lockForCat()
                 return false
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + CatDetector.restingTime) { [weak self] in
-                self?.checkResting()
+            for seconds in Set(rules.keys.map(\.seconds)) where seconds > 0 {
+                check(after: seconds) { [weak self] in self?.checkResting() }
             }
             return true
         case .keyUp:
@@ -92,6 +105,40 @@ final class KeyboardLock {
     private func checkResting() {
         guard !isLocked, !isPaused else { return }
         if detector.isCat(at: ProcessInfo.processInfo.systemUptime) { lockForCat() }
+    }
+
+    /// The mouse is only observed, never blocked, so the Unlock button always works.
+    private func watchTrackpad() {
+        let events: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp, .leftMouseDragged,
+                                             .rightMouseDown, .rightMouseUp, .rightMouseDragged]
+        mouseMonitor = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] event in
+            self?.handleMouse(event)
+        }
+    }
+
+    private func handleMouse(_ event: NSEvent) {
+        let point = NSEvent.mouseLocation
+        switch event.type {
+        case .leftMouseDown, .rightMouseDown:
+            press.down(x: point.x, y: point.y, at: ProcessInfo.processInfo.systemUptime)
+            if press.rules.seconds > 0 {
+                check(after: press.rules.seconds) { [weak self] in self?.checkPress() }
+            }
+        case .leftMouseDragged, .rightMouseDragged:
+            press.moved(x: point.x, y: point.y)
+        default:
+            press.up()
+        }
+    }
+
+    private func checkPress() {
+        guard !isPaused, press.isCat(at: ProcessInfo.processInfo.systemUptime) else { return }
+        if isLocked { onCat() } else { lockForCat() }
+    }
+
+    private func check(after seconds: Double, _ action: @escaping () -> Void) {
+        // The margin keeps a timer that fires a hair early from missing the threshold.
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds + 0.02, execute: action)
     }
 
     private func lockForCat() {

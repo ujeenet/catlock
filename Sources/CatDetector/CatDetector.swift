@@ -2,12 +2,7 @@ import Foundation
 
 /// Decides whether the keys currently held down look like a paw rather than fingers.
 public struct CatDetector {
-    /// This many keys held at once, anywhere on the keyboard, is a cat.
-    static let anywhereLimit = 5
-    /// This many neighbouring keys held at once is a cat.
-    static let clusterLimit = 4
-    /// Three neighbouring keys are a cat only if they stay down this long.
-    public static let restingTime: TimeInterval = 0.5
+    public var rules = CatRules.standard
 
     private var held: [Int: TimeInterval] = [:]
 
@@ -27,12 +22,15 @@ public struct CatDetector {
     }
 
     public func isCat(at time: TimeInterval) -> Bool {
-        if held.count >= Self.anywhereLimit { return true }
-        return clusters().contains { cluster in
-            if cluster.count >= Self.clusterLimit { return true }
-            guard cluster.count == 3 else { return false }
-            let formed = cluster.compactMap { held[$0] }.max() ?? time
-            return time - formed >= Self.restingTime
+        let touching = clusters()
+        return rules.keys.contains { rule in
+            let groups = rule.neighbours ? touching : [Array(held.keys)]
+            return groups.contains { group in
+                guard group.count >= rule.count else { return false }
+                // The moment enough keys were down; more keys don't restart the clock.
+                let formed = group.compactMap { held[$0] }.sorted()[rule.count - 1]
+                return time - formed >= rule.seconds
+            }
         }
     }
 

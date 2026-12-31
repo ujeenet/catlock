@@ -6,6 +6,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let lock = KeyboardLock()
     private let panel = LockPanel()
     private let purr = Purr()
+    private let rulesFile = RulesFile()
+    private let rulesItem = NSMenuItem(title: "Edit rules…", action: #selector(editRules), keyEquivalent: "")
     private let purrItem = NSMenuItem(title: "Purr", action: #selector(togglePurr), keyEquivalent: "")
     private let lockItem = NSMenuItem(title: "Lock keyboard", action: #selector(toggleLock), keyEquivalent: "")
     private let pauseItem = NSMenuItem(title: "Pause cat detection", action: #selector(togglePause), keyEquivalent: "")
@@ -13,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
         let quitItem = NSMenuItem(title: "Quit catlock", action: #selector(quit), keyEquivalent: "")
-        for item in [lockItem, pauseItem, purrItem, quitItem] {
+        for item in [lockItem, pauseItem, purrItem, rulesItem, quitItem] {
             item.target = self
             menu.addItem(item)
         }
@@ -26,6 +28,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         lock.onChange = { [weak self] in self?.refresh() }
         panel.onUnlock = { [weak self] in self?.lock.setLocked(false) }
+
+        loadRules()
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.loadRules() }
+        RunLoop.main.add(timer, forMode: .common)
 
         let prompt = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(prompt)
@@ -63,6 +69,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         purrItem.state = purrItem.state == .on ? .off : .on
         UserDefaults.standard.set(purrItem.state == .on, forKey: "purr")
         if purrItem.state == .off { purr.stop() }
+    }
+
+    private func loadRules() {
+        if let rules = rulesFile.reload() { lock.rules = rules }
+        rulesItem.title = rulesFile.error == nil ? "Edit rules…" : "⚠️ Rules file has an error…"
+        rulesItem.toolTip = rulesFile.error
+    }
+
+    /// Opens the rules in the default text editor.
+    @objc private func editRules() {
+        _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/open"), arguments: ["-t", rulesFile.url.path])
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

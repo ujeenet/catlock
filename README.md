@@ -55,13 +55,30 @@ If a paw lands on a keyboard you locked by hand, it starts purring.
 
 ## What counts as a cat
 
-| Keys held at once | Locks |
+| What happens | Locks |
 | --- | --- |
-| 4 or more neighbouring keys | immediately |
-| 3 neighbouring keys | after half a second |
-| 5 or more keys anywhere | immediately |
+| 5 or more keys held anywhere | immediately |
+| 4 or more neighbouring keys held | immediately |
+| 3 neighbouring keys held | after half a second |
+| 2 or more keys held anywhere | after 1 second |
+| Trackpad or mouse button held without moving | after 2 seconds |
 
-Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
+Modifier keys (⌘ ⌥ ⌃ ⇧) don't count. The trackpad has to be clicked; a paw resting on it
+without pressing is not detected.
+
+## Tuning the rules
+
+Choose **Edit rules…** in the menu bar to open `~/.config/catlock/rules.json`. Saved changes
+apply within a few seconds.
+
+- `keys` is a list of rules; any one of them locks the keyboard. `count` is how many keys
+  are held, `neighbours` whether they must touch, and `seconds` how long (0 is immediately).
+- `trackpad.seconds` is how long a click must be held (0 turns this off), and
+  `trackpad.movement` how far in points it may move before it counts as a drag.
+
+If the file has a mistake, the menu shows ⚠️ and the previous rules stay in use (the
+defaults, if catlock has just started). Delete the file to get the defaults back. For games
+that hold two keys, use **Pause cat detection**.
 
 ## Menu bar
 
@@ -75,6 +92,7 @@ Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
 - **Lock keyboard / Unlock keyboard**: lock by hand, for example to wipe the keys
 - **Pause cat detection**: for games
 - **Purr**: turn the purring on or off; a random recording plays until you unlock
+- **Edit rules…**: change what counts as a cat
 - **Quit catlock**
 
 ## Command line
@@ -136,7 +154,8 @@ swift run catlock
 
 | File | Contents |
 | --- | --- |
-| `Sources/CatDetector/CatDetector.swift` | Paw detection and thresholds |
+| `Sources/CatDetector/` | Paw and trackpad detection, default rules |
+| `Sources/catlock/RulesFile.swift` | Loads your rules |
 | `Sources/catlock/KeyboardLock.swift` | Event tap that blocks the keyboard |
 | `Sources/catlock/AppDelegate.swift` | Menu bar |
 | `Sources/catlock/LockPanel.swift` | "Cat detected" window |

@@ -31,13 +31,49 @@ final class CatDetectorTests: XCTestCase {
         XCTAssertTrue(detector.isCat(at: 1))
     }
 
-    func testThreeScatteredKeysAreNotACat() {
-        XCTAssertFalse(press([12, 32, 47]).0.isCat(at: 10))
+    func testTwoKeysHeldLongAreACat() {
+        let (detector, cat) = press([12, 47])
+        XCTAssertFalse(cat)
+        XCTAssertFalse(detector.isCat(at: 0.9))
+        XCTAssertTrue(detector.isCat(at: 1))
+    }
+
+    func testOneKeyHeldLongIsNotACat() {
+        XCTAssertFalse(press([51]).0.isCat(at: 10))
     }
 
     func testReleasedKeysDoNotCount() {
         var detector = press([0, 1, 2]).0
         detector.keyUp(1)
+        detector.keyUp(2)
         XCTAssertFalse(detector.isCat(at: 10))
+    }
+
+    func testCustomRulesReplaceTheDefaults() {
+        var detector = CatDetector()
+        detector.rules.keys = [.init(count: 2, neighbours: true, seconds: 0)]
+        XCTAssertFalse(detector.keyDown(12, at: 0))
+        XCTAssertFalse(detector.keyDown(47, at: 0))
+        XCTAssertTrue(detector.keyDown(13, at: 0))
+    }
+
+    func testHeldPressIsACatButADragIsNot() {
+        var press = PressDetector()
+        press.down(x: 0, y: 0, at: 0)
+        press.moved(x: 3, y: 3)
+        XCTAssertFalse(press.isCat(at: 1))
+        XCTAssertTrue(press.isCat(at: 2))
+        press.moved(x: 50, y: 0)
+        XCTAssertFalse(press.isCat(at: 10))
+        press.down(x: 0, y: 0, at: 0)
+        press.up()
+        XCTAssertFalse(press.isCat(at: 10))
+    }
+
+    func testRulesAreValidated() throws {
+        let data = try JSONEncoder().encode(CatRules.standard)
+        XCTAssertEqual(try CatRules.decode(data), .standard)
+        let bad = #"{"keys":[{"count":1,"neighbours":false,"seconds":0}],"trackpad":{"seconds":2,"movement":10}}"#
+        XCTAssertThrowsError(try CatRules.decode(Data(bad.utf8)))
     }
 }
