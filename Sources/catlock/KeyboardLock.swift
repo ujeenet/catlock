@@ -16,11 +16,13 @@ final class KeyboardLock {
         didSet {
             detector.rules = rules
             press.rules = rules.trackpad
+            touch.seconds = rules.trackpad.touchSeconds
         }
     }
 
     private var detector = CatDetector()
     private var press = PressDetector()
+    private var touch = TouchDetector()
     private var mouseMonitor: Any?
     private var typed: [Int] = []
     private var tap: CFMachPort?
@@ -44,6 +46,7 @@ final class KeyboardLock {
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         watchTrackpad()
+        _ = TrackpadTouches.start { [weak self] in self?.handleTouches($0) }
         return true
     }
 
@@ -129,6 +132,11 @@ final class KeyboardLock {
         default:
             press.up()
         }
+    }
+
+    private func handleTouches(_ contacts: [TrackpadTouches.Contact]) {
+        guard touch.update(contacts, at: ProcessInfo.processInfo.systemUptime), !isPaused else { return }
+        if isLocked { onCat() } else { lockForCat() }
     }
 
     private func checkPress() {

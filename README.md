@@ -63,8 +63,11 @@ If a paw lands on a keyboard you locked by hand, it starts purring.
 | 2 or more keys held anywhere | after 1 second |
 | Trackpad or mouse button held without moving | after 2 seconds |
 
-Modifier keys (⌘ ⌥ ⌃ ⇧) don't count. The trackpad has to be clicked; a paw resting on it
-without pressing is not detected.
+Modifier keys (⌘ ⌥ ⌃ ⇧) don't count.
+
+A paw resting on the trackpad without clicking is only detected if you turn that on in
+**Settings…**. It is off by default because your own resting thumb or palm can set it off, and
+it relies on a private macOS framework that a future update could break.
 
 ## Tuning the rules
 
@@ -76,6 +79,8 @@ The settings are stored in `~/.config/catlock/rules.json`, which you can also ed
   are held, `neighbours` whether they must touch, and `seconds` how long (0 is immediately).
 - `trackpad.seconds` is how long a click must be held (0 turns this off), and
   `trackpad.movement` how far in points it may move before it counts as a drag.
+- `trackpad.touchSeconds` is how long something must rest on the trackpad without clicking
+  (0 turns this off).
 
 If the file has a mistake, the menu shows ⚠️ and the previous rules stay in use (the
 defaults, if catlock has just started). Delete the file to get the defaults back. For games

@@ -76,4 +76,21 @@ final class CatDetectorTests: XCTestCase {
         let bad = #"{"keys":[{"count":1,"neighbours":false,"seconds":0}],"trackpad":{"seconds":2,"movement":10}}"#
         XCTAssertThrowsError(try CatRules.decode(Data(bad.utf8)))
     }
+
+    func testRestingTouchIsACatOnce() {
+        var touch = TouchDetector()
+        touch.seconds = 5
+        XCTAssertFalse(touch.update([(1, 0.5, 0.5)], at: 0))
+        XCTAssertFalse(touch.update([(1, 0.8, 0.5)], at: 4)) // moved: the clock restarts
+        XCTAssertFalse(touch.update([(1, 0.8, 0.5)], at: 8))
+        XCTAssertTrue(touch.update([(1, 0.81, 0.5)], at: 9))
+        XCTAssertFalse(touch.update([(1, 0.81, 0.5)], at: 20))
+        XCTAssertFalse(touch.update([], at: 21))
+        XCTAssertFalse(touch.update([(1, 0.5, 0.5)], at: 22))
+    }
+
+    func testRulesFromEarlierVersionsStillLoad() throws {
+        let old = #"{"keys":[],"trackpad":{"seconds":3,"movement":10}}"#
+        XCTAssertEqual(try CatRules.decode(Data(old.utf8)).trackpad.touchSeconds, 0)
+    }
 }

@@ -45,6 +45,16 @@ struct SettingsView: View {
                         value: $model.rules.trackpad.movement, in: 0...100, step: 5)
             }
 
+            Toggle("Lock when something rests on the trackpad without clicking", isOn: Binding(
+                get: { model.rules.trackpad.touchSeconds > 0 },
+                set: { model.rules.trackpad.touchSeconds = $0 ? 5 : 0 }))
+            if model.rules.trackpad.touchSeconds > 0 {
+                Stepper("Rest for \(format(model.rules.trackpad.touchSeconds)) s",
+                        value: $model.rules.trackpad.touchSeconds, in: 1...60, step: 1)
+                Text("Your own resting thumb or palm can set this off.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+
             Divider()
             Toggle("Purr when a cat is detected", isOn: $model.purr)
 

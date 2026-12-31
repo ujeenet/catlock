@@ -22,6 +22,22 @@ public struct CatRules: Codable, Equatable {
         public var seconds: Double
         /// A press that moves further than this many points is a drag, not a cat.
         public var movement: Double
+        /// How long a finger or paw must rest on the trackpad without clicking. 0 turns this off.
+        public var touchSeconds: Double
+
+        public init(seconds: Double, movement: Double, touchSeconds: Double = 0) {
+            self.seconds = seconds
+            self.movement = movement
+            self.touchSeconds = touchSeconds
+        }
+
+        public init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            seconds = try values.decode(Double.self, forKey: .seconds)
+            movement = try values.decode(Double.self, forKey: .movement)
+            // Missing from files written by earlier versions.
+            touchSeconds = try values.decodeIfPresent(Double.self, forKey: .touchSeconds) ?? 0
+        }
     }
 
     public var keys: [KeyRule]
@@ -56,7 +72,7 @@ public struct CatRules: Codable, Equatable {
                 throw Invalid(errorDescription: "a rule with count 1 needs seconds of at least 1")
             }
         }
-        if trackpad.seconds < 0 || trackpad.movement < 0 {
+        if trackpad.seconds < 0 || trackpad.movement < 0 || trackpad.touchSeconds < 0 {
             throw Invalid(errorDescription: "trackpad values cannot be negative")
         }
     }
