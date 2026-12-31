@@ -1,6 +1,6 @@
 import AppKit
 
-let version = "1.1.3"
+let version = "1.1.4"
 
 if CommandLine.arguments.contains("--version") {
     print("catlock \(version)")
