@@ -9,6 +9,12 @@ public struct CatRules: Codable, Equatable {
         public var neighbours: Bool
         /// How long they must all stay down. 0 means immediately.
         public var seconds: Double
+
+        public init(count: Int, neighbours: Bool, seconds: Double) {
+            self.count = count
+            self.neighbours = neighbours
+            self.seconds = seconds
+        }
     }
 
     public struct Trackpad: Codable, Equatable {
@@ -36,7 +42,12 @@ public struct CatRules: Codable, Equatable {
 
     public static func decode(_ data: Data) throws -> CatRules {
         let rules = try JSONDecoder().decode(CatRules.self, from: data)
-        for rule in rules.keys {
+        try rules.validate()
+        return rules
+    }
+
+    public func validate() throws {
+        for rule in keys {
             if rule.count < 1 || rule.seconds < 0 {
                 throw Invalid(errorDescription: "count must be at least 1 and seconds at least 0")
             }
@@ -45,9 +56,8 @@ public struct CatRules: Codable, Equatable {
                 throw Invalid(errorDescription: "a rule with count 1 needs seconds of at least 1")
             }
         }
-        if rules.trackpad.seconds < 0 || rules.trackpad.movement < 0 {
+        if trackpad.seconds < 0 || trackpad.movement < 0 {
             throw Invalid(errorDescription: "trackpad values cannot be negative")
         }
-        return rules
     }
 }

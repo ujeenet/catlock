@@ -1,5 +1,7 @@
 import AppKit
 import ApplicationServices
+import CatDetector
+import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -7,7 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let panel = LockPanel()
     private let purr = Purr()
     private let rulesFile = RulesFile()
-    private let rulesItem = NSMenuItem(title: "Edit rules…", action: #selector(editRules), keyEquivalent: "")
+    private let settingsItem = NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: "")
+    private var settingsWindow: NSWindow?
     private let purrItem = NSMenuItem(title: "Purr", action: #selector(togglePurr), keyEquivalent: "")
     private let lockItem = NSMenuItem(title: "Lock keyboard", action: #selector(toggleLock), keyEquivalent: "")
     private let pauseItem = NSMenuItem(title: "Pause cat detection", action: #selector(togglePause), keyEquivalent: "")
@@ -15,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
         let quitItem = NSMenuItem(title: "Quit catlock", action: #selector(quit), keyEquivalent: "")
-        for item in [lockItem, pauseItem, purrItem, rulesItem, quitItem] {
+        for item in [lockItem, pauseItem, purrItem, settingsItem, quitItem] {
             item.target = self
             menu.addItem(item)
         }
@@ -65,21 +68,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         refresh()
     }
 
-    @objc private func togglePurr() {
-        purrItem.state = purrItem.state == .on ? .off : .on
-        UserDefaults.standard.set(purrItem.state == .on, forKey: "purr")
-        if purrItem.state == .off { purr.stop() }
+    @objc private func togglePurr() { setPurr(purrItem.state != .on) }
+
+    private func setPurr(_ on: Bool) {
+        purrItem.state = on ? .on : .off
+        UserDefaults.standard.set(on, forKey: "purr")
+        if !on { purr.stop() }
     }
 
     private func loadRules() {
         if let rules = rulesFile.reload() { lock.rules = rules }
-        rulesItem.title = rulesFile.error == nil ? "Edit rules…" : "⚠️ Rules file has an error…"
-        rulesItem.toolTip = rulesFile.error
+        settingsItem.title = rulesFile.error == nil ? "Settings…" : "⚠️ Rules file has an error…"
+        settingsItem.toolTip = rulesFile.error
     }
 
-    /// Opens the rules in the default text editor.
-    @objc private func editRules() {
-        _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/open"), arguments: ["-t", rulesFile.url.path])
+    @objc private func showSettings() {
+        loadRules()
+        if settingsWindow?.isVisible != true {
+            let model = SettingsModel(
+                rules: lock.rules,
+                purr: purrItem.state == .on,
+                error: rulesFile.error.map { "The rules file has an error; saving here replaces it. \($0)" },
+                save: { [weak self] in self?.saveRules($0) },
+                setPurr: { [weak self] in self?.setPurr($0) })
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
+            window.title = "catlock Settings"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Applies and stores rules from the settings window; returns why it could not.
+    private func saveRules(_ rules: CatRules) -> String? {
+        do {
+            try rules.validate()
+            try rulesFile.save(rules)
+        } catch {
+            return error.localizedDescription
+        }
+        lock.rules = rules
+        loadRules()
+        return nil
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

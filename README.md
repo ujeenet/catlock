@@ -68,8 +68,9 @@ without pressing is not detected.
 
 ## Tuning the rules
 
-Choose **Edit rules…** in the menu bar to open `~/.config/catlock/rules.json`. Saved changes
-apply within a few seconds.
+Choose **Settings…** in the menu bar. Changes apply immediately.
+
+The settings are stored in `~/.config/catlock/rules.json`, which you can also edit by hand:
 
 - `keys` is a list of rules; any one of them locks the keyboard. `count` is how many keys
   are held, `neighbours` whether they must touch, and `seconds` how long (0 is immediately).
@@ -92,7 +93,7 @@ that hold two keys, use **Pause cat detection**.
 - **Lock keyboard / Unlock keyboard**: lock by hand, for example to wipe the keys
 - **Pause cat detection**: for games
 - **Purr**: turn the purring on or off; a random recording plays until you unlock
-- **Edit rules…**: change what counts as a cat
+- **Settings…**: change what counts as a cat
 - **Quit catlock**
 
 ## Command line
@@ -155,7 +156,8 @@ swift run catlock
 | File | Contents |
 | --- | --- |
 | `Sources/CatDetector/` | Paw and trackpad detection, default rules |
-| `Sources/catlock/RulesFile.swift` | Loads your rules |
+| `Sources/catlock/SettingsView.swift` | Settings window |
+| `Sources/catlock/RulesFile.swift` | Loads and saves your rules |
 | `Sources/catlock/KeyboardLock.swift` | Event tap that blocks the keyboard |
 | `Sources/catlock/AppDelegate.swift` | Menu bar |
 | `Sources/catlock/LockPanel.swift` | "Cat detected" window |

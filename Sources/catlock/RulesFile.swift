@@ -11,7 +11,7 @@ final class RulesFile {
 
     /// Returns new rules if the file changed and is valid. Creates the file if it is missing.
     func reload() -> CatRules? {
-        if !FileManager.default.fileExists(atPath: url.path) { create() }
+        if !FileManager.default.fileExists(atPath: url.path) { try? save(.standard) }
         let date = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
         guard date != modified else { return nil }
         modified = date
@@ -25,10 +25,10 @@ final class RulesFile {
         }
     }
 
-    private func create() {
+    func save(_ rules: CatRules) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? encoder.encode(CatRules.standard).write(to: url)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try encoder.encode(rules).write(to: url, options: .atomic)
     }
 }
