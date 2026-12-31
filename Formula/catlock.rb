@@ -1,17 +1,10 @@
 class Catlock < Formula
   desc "Locks the keyboard when a cat steps on it"
   homepage "https://github.com/ujeenet/catlock"
-  url "https://github.com/ujeenet/catlock/archive/refs/tags/v1.1.2.tar.gz"
-  sha256 "16b3bc6360195e5531f61996dfb0d963251920b2326cd8326fc32d7fa43368a7"
+  url "https://github.com/ujeenet/catlock/archive/refs/tags/v1.1.3.tar.gz"
+  sha256 "a30f8d0eb6268301c484b027a15c1a046f4cb016dbb054736f02781fd203ffa4"
   license "MIT"
   head "https://github.com/ujeenet/catlock.git", branch: "main"
-
-  # Universal binaries: newer macOS versions use these too.
-  bottle do
-    root_url "https://github.com/ujeenet/catlock/releases/download/v1.1.2"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "1d3689861d78343c2e86b18fd241337e3eb56ed5bbb273a7e83f6194a7085935"
-    sha256 cellar: :any_skip_relocation, ventura:       "1d3689861d78343c2e86b18fd241337e3eb56ed5bbb273a7e83f6194a7085935"
-  end
 
   depends_on macos: :ventura
 
